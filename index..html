@@ -1,0 +1,1865 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IELTS Active Vocab Studio — Politics, Finance & Smart Notes</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- PDF.js for client-side PDF lecture notes extraction -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#4f46e5',
+              600: '#4338ca',
+              700: '#3730a3',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* 3D Flashcard Flip Animation */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.7);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-indigo-500 selection:text-white transition-colors duration-200">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Logo & Title -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/20">
+            <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
+              IELTS Active Vocab Studio
+            </h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
+              От пассивного списка к активному Band 7.5+
+            </p>
+          </div>
+        </div>
+
+        <!-- Stats & Controls -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- XP & Mastery Pill -->
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 text-xs font-semibold">
+            <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-500 fill-amber-500"></i>
+            <span id="xp-display">0 XP</span>
+          </div>
+          <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300 text-xs font-semibold">
+            <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-500"></i>
+            <span id="mastered-count-display">0 / 0 выучено</span>
+          </div>
+
+          <!-- Dark mode toggle -->
+          <button id="theme-toggle" aria-label="Переключить тему" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-800/70 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition">
+            <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-1 overflow-x-auto pb-2 pt-1 no-scrollbar" id="main-tabs">
+        <button data-tab="vault" class="tab-btn active flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span>1. База коллокаций</span>
+        </button>
+        <button data-tab="flashcards" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition">
+          <i data-lucide="layers" class="w-4 h-4"></i>
+          <span>2. Карточки (SRS)</span>
+        </button>
+        <button data-tab="drills" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition">
+          <i data-lucide="target" class="w-4 h-4"></i>
+          <span>3. Тренажёр IELTS</span>
+        </button>
+        <button data-tab="coach" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>4. Speaking & Writing ИИ</span>
+        </button>
+        <button data-tab="upload" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition">
+          <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+          <span>5. Загрузить конспект</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Global Topic Filter Bar -->
+  <div class="bg-slate-100/80 dark:bg-slate-900/40 border-b border-slate-200/80 dark:border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2 overflow-x-auto max-w-full pb-1 sm:pb-0" id="topic-pills-container">
+        <!-- Dynamically populated topic filter pills -->
+      </div>
+      <div class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2">
+        <span>Прогресс по теме:</span>
+        <div class="w-24 sm:w-32 h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="topic-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <span id="topic-progress-text" class="font-mono font-semibold text-slate-700 dark:text-slate-300">0%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ========================================== -->
+    <!-- TAB 1: VOCABULARY VAULT                    -->
+    <!-- ========================================== -->
+    <section id="tab-vault" class="tab-panel space-y-6">
+      <!-- Search and Filter Controls -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input type="text" id="vault-search" placeholder="Поиск по коллокации, переводу или примеру (например: sanctions, debt, cast a vote)..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="vault-status-filter" class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">Все статусы</option>
+            <option value="new">Новые (New)</option>
+            <option value="learning">Учу (Learning)</option>
+            <option value="mastered">В активе (Mastered)</option>
+          </select>
+          <select id="vault-category-filter" class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">Все подкатегории</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Cards Grid -->
+      <div id="vault-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+        <!-- Dynamically rendered vocabulary cards -->
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 2: INTERACTIVE FLASHCARDS (SRS)        -->
+    <!-- ========================================== -->
+    <section id="tab-flashcards" class="tab-panel hidden max-w-3xl mx-auto space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Режим:</span>
+          <select id="fc-mode" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm font-medium border border-slate-200 dark:border-slate-700 focus:outline-none">
+            <option value="ru-to-en">Русский + Контекст → Вспомнить коллокацию</option>
+            <option value="en-to-ru">Английская коллокация → Перевод и смысл</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-3 text-sm">
+          <label class="inline-flex items-center gap-2 cursor-pointer text-slate-600 dark:text-slate-300">
+            <input type="checkbox" id="fc-only-unmastered" class="rounded text-indigo-600 focus:ring-indigo-500" checked>
+            <span>Только невыученные</span>
+          </label>
+          <span id="fc-counter" class="font-mono font-semibold px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400">1 / 10</span>
+        </div>
+      </div>
+
+      <!-- 3D Flip Card -->
+      <div class="perspective-1000">
+        <div id="flashcard-inner" class="relative w-full min-h-[340px] sm:min-h-[380px] transition-transform duration-500 transform-style-3d cursor-pointer">
+          <!-- Front Face -->
+          <div class="backface-hidden absolute inset-0 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-lg p-6 sm:p-10 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span id="fc-front-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400">
+                Politics & Government
+              </span>
+              <button type="button" id="fc-audio-front" class="p-2.5 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 text-slate-600 dark:text-slate-300 transition" title="Озвучить">
+                <i data-lucide="volume-2" class="w-5 h-5"></i>
+              </button>
+            </div>
+
+            <div class="text-center my-auto py-4 space-y-3">
+              <p id="fc-front-hint" class="text-xs uppercase tracking-widest text-slate-400 font-semibold">Вспомни точную английскую коллокацию</p>
+              <h2 id="fc-front-main" class="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white leading-snug">
+                вводить санкции
+              </h2>
+              <p id="fc-front-sub" class="text-sm sm:text-base text-slate-500 dark:text-slate-400 max-w-lg mx-auto">
+                Подсказка: не "make sanctions", а ___ sanctions
+              </p>
+            </div>
+
+            <div class="text-center">
+              <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400">
+                <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i> Нажми на карточку, чтобы перевернуть
+              </span>
+            </div>
+          </div>
+
+          <!-- Back Face -->
+          <div class="backface-hidden rotate-y-180 absolute inset-0 bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-3xl border border-indigo-800/60 shadow-xl p-6 sm:p-10 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span id="fc-back-register" class="px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-indigo-200">
+                Writing Task 2 & Speaking Part 3
+              </span>
+              <button type="button" id="fc-audio-back" class="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition" title="Озвучить">
+                <i data-lucide="volume-2" class="w-5 h-5"></i>
+              </button>
+            </div>
+
+            <div class="text-center my-auto space-y-4">
+              <h2 id="fc-back-term" class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
+                impose sanctions
+              </h2>
+              <p id="fc-back-ru" class="text-lg font-semibold text-amber-300">
+                вводить санкции (антоним: lift sanctions)
+              </p>
+              <div class="bg-white/10 rounded-2xl p-4 max-w-xl mx-auto text-left space-y-1.5">
+                <p id="fc-back-meaning" class="text-xs text-indigo-200"></p>
+                <p id="fc-back-example" class="text-sm sm:text-base font-medium text-white italic"></p>
+              </div>
+            </div>
+
+            <div class="text-center text-xs text-indigo-300">
+              Оцени, насколько уверенно ты сможешь использовать это выражение на экзамене:
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rating Buttons -->
+      <div class="grid grid-cols-3 gap-3">
+        <button id="fc-rate-again" class="py-3.5 px-4 rounded-2xl bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 font-semibold text-sm flex flex-col items-center gap-1 transition">
+          <span>Ещё раз (Again)</span>
+          <span class="text-[11px] opacity-75 font-normal">Забыла / путаюсь</span>
+        </button>
+        <button id="fc-rate-good" class="py-3.5 px-4 rounded-2xl bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-100 dark:hover:bg-amber-900/60 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 font-semibold text-sm flex flex-col items-center gap-1 transition">
+          <span>Знаю пассивно (Good)</span>
+          <span class="text-[11px] opacity-75 font-normal">Понимаю в тексте</span>
+        </button>
+        <button id="fc-rate-mastered" class="py-3.5 px-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 font-semibold text-sm flex flex-col items-center gap-1 transition">
+          <span>В актив! (Mastered)</span>
+          <span class="text-[11px] opacity-75 font-normal">+15 XP • Готова сказать</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 3: IELTS COLLOCATION & PARAPHRASE LAB  -->
+    <!-- ========================================== -->
+    <section id="tab-drills" class="tab-panel hidden max-w-4xl mx-auto space-y-6">
+      <!-- Sub-mode selector -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <button data-drill="collocations" class="drill-mode-btn active p-4 rounded-2xl border text-left transition">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-bold text-sm">1. Collocation Fixer</span>
+            <i data-lucide="puzzle" class="w-4 h-4"></i>
+          </div>
+          <p class="text-xs opacity-80">Исправь типичные ошибки и вставь точную связку для IELTS.</p>
+        </button>
+        <button data-drill="paraphrases" class="drill-mode-btn p-4 rounded-2xl border text-left transition">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-bold text-sm">2. Reading Paraphrases</span>
+            <i data-lucide="repeat" class="w-4 h-4"></i>
+          </div>
+          <p class="text-xs opacity-80">Найди академический эквивалент для Reading и Listening.</p>
+        </button>
+        <button data-drill="wordformation" class="drill-mode-btn p-4 rounded-2xl border text-left transition">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-bold text-sm">3. Word Formation</span>
+            <i data-lucide="git-branch" class="w-4 h-4"></i>
+          </div>
+          <p class="text-xs opacity-80">Выбери правильную часть речи (elect / election / elected).</p>
+        </button>
+      </div>
+
+      <!-- Active Drill Card -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
+          <div>
+            <span id="drill-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400">
+              Collocation Fixer
+            </span>
+          </div>
+          <div class="flex items-center gap-3 text-sm font-semibold">
+            <span class="text-slate-500">Серия: <strong id="drill-streak" class="text-amber-500">0 🔥</strong></span>
+            <button id="drill-next-btn" class="px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">
+              Следующий вопрос →
+            </button>
+          </div>
+        </div>
+
+        <div id="drill-content" class="space-y-5">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <!-- Feedback box -->
+        <div id="drill-feedback" class="hidden rounded-2xl p-4 text-sm border"></div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 4: AI SPEAKING & WRITING COACH         -->
+    <!-- ========================================== -->
+    <section id="tab-coach" class="tab-panel hidden max-w-4xl mx-auto space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+              Тренажёр вывода в речь (Speaking Part 3 & Writing Task 2)
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+              Напиши 2–4 предложения, используя целевые коллокации ниже. ИИ-экзаменатор проверит естественность и поднимет уровень до Band 8.0.
+            </p>
+          </div>
+          <button id="coach-new-prompt" class="px-4 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950 hover:bg-indigo-100 dark:hover:bg-indigo-900 text-indigo-700 dark:text-indigo-300 text-xs font-semibold flex items-center gap-2 transition">
+            <i data-lucide="shuffle" class="w-4 h-4"></i>
+            <span>Другой вопрос экзаменатора</span>
+          </button>
+        </div>
+
+        <!-- Prompt Box -->
+        <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-4">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+            <i data-lucide="message-square-quote" class="w-4 h-4"></i>
+            <span id="coach-section-tag">IELTS Speaking Part 3 / Writing Task 2</span>
+          </div>
+          <p id="coach-question" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed">
+            How can governments effectively boost an ailing economy while still protecting low-income families?
+          </p>
+
+          <div>
+            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
+              Обязательно попробуй вплести в ответ эти коллокации (нажимай, чтобы вставить):
+            </p>
+            <div id="coach-target-chips" class="flex flex-wrap gap-2">
+              <!-- Target collocation chips -->
+            </div>
+          </div>
+        </div>
+
+        <!-- User Response Area -->
+        <div class="space-y-3">
+          <textarea id="coach-input" rows="4" placeholder="Например: To boost an ailing economy, the government should allocate funds to infrastructure and pursue a policy that helps families make ends meet..."
+            class="w-full p-4 rounded-2xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <span id="coach-used-counter" class="text-xs text-slate-500 dark:text-slate-400">
+              Использовано целевых связок: 0 / 3
+            </span>
+            <button id="coach-submit-btn" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-500/20 flex items-center gap-2 transition disabled:opacity-50">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              <span>Проверить ответ с ИИ-экзаменатором</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- AI Evaluation Output -->
+        <div id="coach-result" class="hidden rounded-2xl p-5 sm:p-6 bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/60 space-y-4">
+          <!-- Populated by Gemini API -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 5: UPLOAD NEW PDF / NOTES GENERATOR    -->
+    <!-- ========================================== -->
+    <section id="tab-upload" class="tab-panel hidden max-w-4xl mx-auto space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+        <div class="space-y-1">
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+            Загрузить новый конспект (PDF или текст)
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            Загрузи следующий PDF-конспект от Даны Simple или вставь текст лекции — ИИ автоматически вытащит все коллокации, переводы, синонимы и создаст карточки + тесты!
+          </p>
+        </div>
+
+        <!-- File Dropzone -->
+        <label for="notes-file-input" class="flex flex-col items-center justify-center w-full p-6 border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 hover:border-indigo-500 dark:hover:border-indigo-400 cursor-pointer transition">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-3">
+            <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+          </div>
+          <p class="text-sm font-semibold text-slate-800 dark:text-slate-200">
+            Нажми, чтобы выбрать файл <span class="text-indigo-600 dark:text-indigo-400">.PDF</span> или <span class="text-indigo-600 dark:text-indigo-400">.TXT</span>
+          </p>
+          <p id="upload-file-name" class="text-xs text-slate-500 mt-1">
+            Текст извлечётся прямо в браузере и появится в поле ниже
+          </p>
+          <input id="notes-file-input" type="file" accept=".pdf,.txt" class="hidden" />
+        </label>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Название новой темы (Topic Name)</label>
+            <input type="text" id="upload-topic-title" placeholder="Например: Environment & Climate Change"
+              class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div class="flex items-end">
+            <button id="generate-deck-btn" class="w-full py-2.5 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-500/20 flex items-center justify-center gap-2 transition disabled:opacity-50">
+              <i data-lucide="wand-2" class="w-4 h-4"></i>
+              <span>Превратить конспект в карточки и тесты</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Текст конспекта (можно отредактировать перед генерацией)</label>
+          <textarea id="upload-notes-text" rows="6" placeholder="Сюда автоматически подгрузится текст из PDF или вставь список слов/конспект вручную..."
+            class="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        </div>
+
+        <!-- Status message -->
+        <div id="upload-status" class="hidden p-4 rounded-2xl text-sm font-medium"></div>
+
+        <!-- Manage Custom Decks -->
+        <div id="custom-decks-manager" class="pt-4 border-t border-slate-200 dark:border-slate-800 hidden">
+          <h3 class="text-sm font-bold text-slate-800 dark:text-slate-200 mb-3">Твои загруженные темы:</h3>
+          <div id="custom-decks-list" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-3 rounded-2xl shadow-xl text-sm font-semibold flex items-center gap-2.5">
+      <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
+      <span id="toast-message">Сохранено!</span>
+    </div>
+  </div>
+
+  <script>
+    // Configure PDF.js worker
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    // =========================================================================
+    // 1. PRELOADED COMPLETE DATASET FROM BOTH LECTURE PDFs
+    // =========================================================================
+    const INITIAL_TOPICS = [
+      { id: 'politics', title: 'Politics & Government', icon: 'landmark', isBuiltIn: true },
+      { id: 'finance', title: 'Economy & Finance', icon: 'trending-up', isBuiltIn: true }
+    ];
+
+    const INITIAL_VOCAB = [
+      // --- POLITICS & GOVERNMENT: Elections & Power ---
+      {
+        id: 'pol-1', topic: 'politics', category: 'Elections & Power',
+        term: 'hold an election', ru: 'проводить выборы',
+        meaning: 'Organise a formal voting process to choose political leaders.',
+        example: 'The country plans to hold a general election next spring.',
+        register: 'Writing & Speaking', tip: 'Не "make an election", всегда hold / call an election.'
+      },
+      {
+        id: 'pol-2', topic: 'politics', category: 'Elections & Power',
+        term: 'cast a vote', ru: 'отдать голос (проголосовать)',
+        meaning: 'Formally register one’s choice in an election.',
+        example: 'Millions of citizens went to the polling stations to cast their votes.',
+        register: 'Writing & Speaking', tip: 'Сильная академическая замена простому глаголу "to vote".'
+      },
+      {
+        id: 'pol-3', topic: 'politics', category: 'Elections & Power',
+        term: 'win a seat', ru: 'получить место в парламенте',
+        meaning: 'Be elected to become a member of Parliament or Congress.',
+        example: 'The opposition party managed to win a seat in a key constituency.',
+        register: 'Reading & Writing', tip: 'Seat в политике означает депутатский мандат.'
+      },
+      {
+        id: 'pol-4', topic: 'politics', category: 'Elections & Power',
+        term: 'form a government', ru: 'сформировать правительство',
+        meaning: 'Create the ruling administration after winning an election.',
+        example: 'No single party won enough votes to form a government alone.',
+        register: 'Writing Task 2', tip: 'Обычно партия большинства формирует кабинет министров.'
+      },
+      {
+        id: 'pol-5', topic: 'politics', category: 'Elections & Power',
+        term: 'stand for Parliament / run for office', ru: 'баллотироваться в парламент / на пост',
+        meaning: 'Compete as a candidate in an election.',
+        example: 'More young professionals are deciding to run for office in local elections.',
+        register: 'Speaking & Writing', tip: 'Stand for Parliament (UK) / run for office (US & международный).'
+      },
+      {
+        id: 'pol-6', topic: 'politics', category: 'Elections & Power',
+        term: 'constituency / ballot paper / polling station', ru: 'избирательный округ / бюллетень / участок',
+        meaning: 'The voting district, the official paper used to vote, and the building where people vote.',
+        example: 'Voters mark their preferred candidate on a ballot paper at their local polling station.',
+        register: 'Listening & Reading', tip: 'Часто встречаются в Listening Section 2/4.'
+      },
+
+      // --- POLITICS & GOVERNMENT: Systems & Institutions ---
+      {
+        id: 'pol-7', topic: 'politics', category: 'Systems & Institutions',
+        term: 'constitutional monarchy', ru: 'конституционная монархия',
+        meaning: 'A system where a king or queen is head of state, limited by a constitution.',
+        example: 'The UK is a constitutional monarchy where Parliament makes the laws.',
+        register: 'Reading & Speaking', tip: 'Противопоставляется абсолютной монархии и республике.'
+      },
+      {
+        id: 'pol-8', topic: 'politics', category: 'Systems & Institutions',
+        term: 'elected representatives', ru: 'избранные представители',
+        meaning: 'Politicians chosen by citizens to make decisions on their behalf.',
+        example: 'In a republic, elected representatives are accountable to the public.',
+        register: 'Writing Task 2', tip: 'Отличная фраза для эссе о демократии и налогах.'
+      },
+      {
+        id: 'pol-9', topic: 'politics', category: 'Systems & Institutions',
+        term: 'dictatorship vs federation', ru: 'диктатура vs федерация',
+        meaning: 'Dictatorship: one person holds absolute power. Federation: union of states under a central government.',
+        example: 'Unlike a dictatorship, a federation divides power between central and regional governments.',
+        register: 'Reading & Writing', tip: 'Важно понимать разницу в текстах Reading.'
+      },
+      {
+        id: 'pol-10', topic: 'politics', category: 'Systems & Institutions',
+        term: 'head of state / cabinet', ru: 'глава государства / кабинет министров',
+        meaning: 'The chief public representative of a country; the group of senior government ministers.',
+        example: 'The Prime Minister appointed experienced economists to the new cabinet.',
+        register: 'Reading & Listening', tip: 'В парламентской системе Prime Minister — глава правительства.'
+      },
+
+      // --- POLITICS & GOVERNMENT: Cooperation & Paraphrases ---
+      {
+        id: 'pol-11', topic: 'politics', category: 'Cooperation & Paraphrases',
+        term: 'promote international cooperation', ru: 'развивать международное сотрудничество',
+        meaning: 'Encourage countries to work together on global challenges.',
+        example: 'Global summits aim to promote international cooperation on climate policy.',
+        register: 'Writing Task 2', tip: 'Универсальная фраза для любого эссе про глобальные проблемы.'
+      },
+      {
+        id: 'pol-12', topic: 'politics', category: 'Cooperation & Paraphrases',
+        term: 'express solidarity', ru: 'выразить солидарность (единство и поддержку)',
+        meaning: 'Show unity and mutual support between people or nations.',
+        example: 'Neighbouring nations expressed solidarity during the humanitarian crisis.',
+        register: 'Reading & Writing', tip: 'Paraphrase в IELTS: solidarity = unity and support.'
+      },
+      {
+        id: 'pol-13', topic: 'politics', category: 'Cooperation & Paraphrases',
+        term: 'respect human rights', ru: 'соблюдать права человека',
+        meaning: 'Protect basic freedoms and dignity belonging to every person.',
+        example: 'Every democratic society must respect human rights and the rule of law.',
+        register: 'Writing & Speaking', tip: 'Также: protect / violate human rights.'
+      },
+      {
+        id: 'pol-14', topic: 'politics', category: 'Cooperation & Paraphrases',
+        term: 'establish a committee', ru: 'учредить / создать комитет',
+        meaning: 'Set up an official group to investigate or manage an issue.',
+        example: 'Parliament decided to establish a committee to oversee public spending.',
+        register: 'Reading Paraphrase', tip: 'Paraphrase в IELTS: establish = set up.'
+      },
+      {
+        id: 'pol-15', topic: 'politics', category: 'Cooperation & Paraphrases',
+        term: 'recognise a government', ru: 'официально признать правительство',
+        meaning: 'Officially accept the legitimacy of a country or administration.',
+        example: 'Several countries agreed to formally recognise the newly elected government.',
+        register: 'Reading Paraphrase', tip: 'Paraphrase в IELTS: recognise = officially accept.'
+      },
+      {
+        id: 'pol-16', topic: 'politics', category: 'Cooperation & Paraphrases',
+        term: 'pursue a goal / conquer challenges', ru: 'стремиться к цели / преодолевать трудности',
+        meaning: 'Work steadily towards an aim; overcome serious obstacles.',
+        example: 'Developing nations must conquer economic barriers to pursue long-term goals.',
+        register: 'Reading Paraphrase', tip: 'pursue = work towards; conquer = overcome.'
+      },
+
+      // --- ECONOMY & FINANCE: Development & Policy ---
+      {
+        id: 'fin-1', topic: 'finance', category: 'Development & Budget',
+        term: 'sustainable development', ru: 'устойчивое развитие',
+        meaning: 'Economic growth that meets present needs without harming future generations.',
+        example: 'Governments should prioritise sustainable development over short-term profit.',
+        register: 'Writing Task 2', tip: 'Топ-коллокация для тем про экологию и экономику.'
+      },
+      {
+        id: 'fin-2', topic: 'finance', category: 'Development & Budget',
+        term: 'achieve economic growth', ru: 'достичь экономического роста',
+        meaning: 'Successfully increase the production and wealth of an economy.',
+        example: 'Investment in technology helps nations achieve steady economic growth.',
+        register: 'Writing Task 2', tip: 'Синоним: stimulate / foster economic growth.'
+      },
+      {
+        id: 'fin-3', topic: 'finance', category: 'Development & Budget',
+        term: 'eradicate poverty', ru: 'искоренить бедность',
+        meaning: 'Completely eliminate extreme lack of money and basic resources.',
+        example: 'The international programme aims to eradicate poverty in rural areas.',
+        register: 'Writing Task 2', tip: 'Гораздо сильнее, чем просто "reduce poverty".'
+      },
+      {
+        id: 'fin-4', topic: 'finance', category: 'Development & Budget',
+        term: 'allocate funds', ru: 'выделять средства (бюджет)',
+        meaning: 'Distribute money officially for a specific purpose.',
+        example: 'The state should allocate more funds to public healthcare and education.',
+        register: 'Writing Task 2', tip: 'Заменяет простое "give money" в эссе на Band 8.0.'
+      },
+      {
+        id: 'fin-5', topic: 'finance', category: 'Development & Budget',
+        term: 'pursue a policy / improve access', ru: 'проводить политику / улучшить доступ',
+        meaning: 'Follow a planned course of action; make healthcare/education easier to reach.',
+        example: 'Authorities must pursue a policy that improves access to quality education.',
+        register: 'Writing & Speaking', tip: 'improve access TO healthcare / education.'
+      },
+
+      // --- ECONOMY & FINANCE: Debt & Economic Crises ---
+      {
+        id: 'fin-6', topic: 'finance', category: 'Debt & Crises',
+        term: 'incur debt / repay debt', ru: 'влезать в долги / погашать долг',
+        meaning: 'Accumulate money owed; pay back borrowed money.',
+        example: 'Many students incur huge debts to pay for university tuition.',
+        register: 'Writing & Speaking', tip: 'Не "take debt", а incur debt / get into debt.'
+      },
+      {
+        id: 'fin-7', topic: 'finance', category: 'Debt & Crises',
+        term: 'heavy debt burden / debt relief', ru: 'тяжёлое долговое бремя / списание долга',
+        meaning: 'A large amount of debt that slows growth; partial or total cancellation of debt.',
+        example: 'Developing nations with a heavy debt burden often require international debt relief.',
+        register: 'Writing Task 2', tip: 'Отличная пара для аргументации в эссе про помощь странам.'
+      },
+      {
+        id: 'fin-8', topic: 'finance', category: 'Debt & Crises',
+        term: 'boost an ailing economy', ru: 'стимулировать слабую (больную) экономику',
+        meaning: 'Strengthen and stimulate an economy that is experiencing difficulties.',
+        example: 'Cutting interest rates can help boost an ailing economy.',
+        register: 'Writing & Reading', tip: 'Ailing economy = weak/struggling economy.'
+      },
+      {
+        id: 'fin-9', topic: 'finance', category: 'Debt & Crises',
+        term: 'go into recession / slump in prices', ru: 'войти в рецессию / резкое падение цен',
+        meaning: 'Enter a period of economic decline; experience a sudden steep fall in prices.',
+        example: 'Following a sharp slump in oil prices, the country went into recession.',
+        register: 'Reading & Writing', tip: 'Предлог: go INTO recession.'
+      },
+      {
+        id: 'fin-10', topic: 'finance', category: 'Debt & Crises',
+        term: 'war-torn economy', ru: 'экономика, разрушенная войной',
+        meaning: 'An economy severely damaged by armed conflict.',
+        example: 'Rebuilding a war-torn economy requires massive foreign investment.',
+        register: 'Reading & Writing', tip: 'Частое прилагательное в академических текстах.'
+      },
+
+      // --- ECONOMY & FINANCE: Trade & Taxes ---
+      {
+        id: 'fin-11', topic: 'finance', category: 'Trade & Taxes',
+        term: 'impose sanctions / lift sanctions', ru: 'вводить санкции / отменять санкции',
+        meaning: 'Officially apply economic penalties; remove those penalties.',
+        example: 'International bodies may impose sanctions to pressure a government into reform.',
+        register: 'Writing & Reading', tip: 'Ловушка IELTS: НИКОГДА не пиши "make sanctions"!'
+      },
+      {
+        id: 'fin-12', topic: 'finance', category: 'Trade & Taxes',
+        term: 'free trade agreement / embargo', ru: 'соглашение о свободной торговле / эмбарго',
+        meaning: 'A pact reducing tariffs between nations; an official ban on trade.',
+        example: 'Signing a free trade agreement eliminated customs duties on agricultural goods.',
+        register: 'Reading & Writing', tip: 'Также: trade war (торговая война), restrictive practices.'
+      },
+      {
+        id: 'fin-13', topic: 'finance', category: 'Trade & Taxes',
+        term: 'income tax / corporation tax / VAT', ru: 'подоходный налог / налог на прибыль / НДС',
+        meaning: 'Tax on personal earnings, company profits, and Value Added Tax on goods.',
+        example: 'Higher corporation tax can fund public services, though some fear it slows business.',
+        register: 'Writing & Listening', tip: 'Также: inheritance tax (на наследство), customs duty (пошлина).'
+      },
+
+      // --- ECONOMY & FINANCE: Everyday Money & Banking ---
+      {
+        id: 'fin-14', topic: 'finance', category: 'Personal Finance & Banking',
+        term: 'make ends meet', ru: 'сводить концы с концами',
+        meaning: 'Earn just enough money to pay for basic living expenses.',
+        example: 'With rising inflation, many young families struggle to make ends meet.',
+        register: 'Speaking & Writing', tip: 'Идиома, которая идеально подходит для Band 7.5+!'
+      },
+      {
+        id: 'fin-15', topic: 'finance', category: 'Personal Finance & Banking',
+        term: 'strapped for cash / broke / rolling in it', ru: 'на мели (нехватка денег) / очень богатый',
+        meaning: 'Strapped for cash / broke: having very little money. Rolling in it: extremely wealthy.',
+        example: 'I am a bit strapped for cash this month, so I am cutting back on eating out.',
+        register: 'Speaking Part 1 & 2', tip: 'Используй в разговорной части Speaking (не в формальном эссе).'
+      },
+      {
+        id: 'fin-16', topic: 'finance', category: 'Personal Finance & Banking',
+        term: 'direct debit / withdraw money', ru: 'автоплатёж / снимать наличные',
+        meaning: 'Automatic regular bill payment from an account; take cash out of a bank/ATM.',
+        example: 'I pay my utility bills by direct debit so I never miss a deadline.',
+        register: 'Listening & Speaking', tip: 'Часто встречается в IELTS Listening Section 1 (банковские звонки).'
+      },
+      {
+        id: 'fin-17', topic: 'finance', category: 'Personal Finance & Banking',
+        term: 'overdraft / overdrawn (in the red)', ru: 'овердрафт / отрицательный баланс',
+        meaning: 'Facility to spend more than is in your account; having a negative balance.',
+        example: 'If your outgoings exceed your steady income, your current account may end up in the red.',
+        register: 'Listening & Speaking', tip: 'Savings account (накопительный) vs Current account (текущий).'
+      }
+    ];
+
+    // Prebuilt Drills Data
+    const COLLOCATION_DRILLS = [
+      {
+        topic: 'finance',
+        question: 'The international community decided to ______ strict economic sanctions on the regime.',
+        badExample: 'Ловушка: ученики часто пишут "make sanctions".',
+        options: ['impose', 'make', 'do', 'create'],
+        answer: 'impose',
+        explanation: 'Правильная коллокация: **impose sanctions** (вводить санкции) или **lift sanctions** (снимать санкции).'
+      },
+      {
+        topic: 'finance',
+        question: 'Because of rising rent and food prices, many low-income households struggle to ______.',
+        badExample: 'Идиома из раздела "Enough money".',
+        options: ['make ends meet', 'get ends together', 'meet the ends', 'reach the ends'],
+        answer: 'make ends meet',
+        explanation: '**Make ends meet** — устойчивая идиома «сводить концы с концами».'
+      },
+      {
+        topic: 'finance',
+        question: 'Instead of wasting taxpayers’ money, the government should ______ more funds to renewable energy.',
+        badExample: 'Академическая замена глаголу "give money".',
+        options: ['allocate', 'spend', 'donate', 'put'],
+        answer: 'allocate',
+        explanation: '**Allocate funds** (выделять бюджетные средства) — золотой стандарт для Writing Task 2.'
+      },
+      {
+        topic: 'finance',
+        question: 'Poorer nations often ______ massive debts that slow down their sustainable development.',
+        badExample: 'Взять на себя / накопить долг.',
+        options: ['incur', 'earn', 'win', 'make'],
+        answer: 'incur',
+        explanation: '**Incur debt** — брать на себя / накапливать долги. Погашать долг — **repay debt**.'
+      },
+      {
+        topic: 'politics',
+        question: 'Turnout was high as over 75% of eligible citizens went to polling stations to ______ a vote.',
+        badExample: 'Формальный синоним глагола "vote".',
+        options: ['cast', 'throw', 'give', 'drop'],
+        answer: 'cast',
+        explanation: '**Cast a vote** — отдать голос на выборах.'
+      },
+      {
+        topic: 'politics',
+        question: 'In a parliamentary system, the party that wins the majority of seats is invited to ______ a government.',
+        badExample: 'Создать правительство после выборов.',
+        options: ['form', 'build', 'found', 'construct'],
+        answer: 'form',
+        explanation: '**Form a government** — сформировать правительство.'
+      },
+      {
+        topic: 'finance',
+        question: 'Lowering taxes for small businesses is one effective way to ______ an ailing economy.',
+        badExample: 'Стимулировать слабую экономику.',
+        options: ['boost', 'lift', 'push', 'raise'],
+        answer: 'boost',
+        explanation: '**Boost an ailing economy** — стимулировать / оживить слабую экономику.'
+      },
+      {
+        topic: 'politics',
+        question: 'Non-governmental organisations work hard to ______ international cooperation and protect human rights.',
+        badExample: 'Продвигать / развивать сотрудничество.',
+        options: ['promote', 'increase', 'grow', 'do'],
+        answer: 'promote',
+        explanation: '**Promote international cooperation** — развивать международное сотрудничество.'
+      }
+    ];
+
+    const PARAPHRASE_DRILLS = [
+      {
+        topic: 'politics',
+        prompt: 'В тексте IELTS Reading написано: "The ministry decided to **set up** an independent committee." Какое слово из конспекта означает **set up**?',
+        options: ['establish', 'conquer', 'pursue', 'liberate'],
+        answer: 'establish',
+        explanation: '**Establish** = **set up** (учредить, создать комитет или организацию).'
+      },
+      {
+        topic: 'politics',
+        prompt: 'В вопросе Listening сказано: "How did the country **overcome** its financial crisis?" Какой академический синоним из конспекта означает **overcome**?',
+        options: ['conquer', 'recognise', 'elect', 'govern'],
+        answer: 'conquer',
+        explanation: '**Conquer** = **overcome** (преодолеть трудности, кризис).'
+      },
+      {
+        topic: 'politics',
+        prompt: 'В задании True/False/Not Given: "Foreign states refused to **officially accept** the new authorities." Синоним к **officially accept**:',
+        options: ['recognise', 'represent', 'integrate', 'pursue'],
+        answer: 'recognise',
+        explanation: '**Recognise** = **officially accept** (официально признать правительство/государство).'
+      },
+      {
+        topic: 'politics',
+        prompt: 'Перефраз в Reading: "The administration continues to **work towards** long-term reforms." Синоним к **work towards**:',
+        options: ['pursue', 'establish', 'incur', 'repay'],
+        answer: 'pursue',
+        explanation: '**Pursue** (a goal / a policy) = **work towards** (стремиться к цели / проводить политику).'
+      },
+      {
+        topic: 'politics',
+        prompt: 'В тексте: "Citizens demonstrated **unity and support** after the disaster." Одно слово из конспекта для **unity and support**:',
+        options: ['solidarity', 'liberation', 'federation', 'constituency'],
+        answer: 'solidarity',
+        explanation: '**Solidarity** = **unity and support** (солидарность, единство и поддержка).'
+      },
+      {
+        topic: 'finance',
+        prompt: 'В Listening диктор говорит: "My bank account is **in the red**." Что это значит?',
+        options: ['The account is overdrawn (negative balance)', 'The account has a steady income', 'It is a high-interest savings account', 'The direct debit was cancelled'],
+        answer: 'The account is overdrawn (negative balance)',
+        explanation: '**In the red / overdrawn** — отрицательный баланс на счёте (потрачено больше, чем было).'
+      }
+    ];
+
+    const WORDFORMATION_DRILLS = [
+      {
+        topic: 'politics',
+        sentence: 'Every four years, citizens go to the polls to _______ their local representatives. (ELECT)',
+        options: ['elect', 'election', 'elected', 'electorate'],
+        answer: 'elect',
+        explanation: 'После частицы **to** нужен инфинитив глагола: **elect** (выбирать).'
+      },
+      {
+        topic: 'politics',
+        sentence: 'She is a democratically _______ official who represents over 50,000 residents. (ELECT)',
+        options: ['elected', 'elect', 'election', 'electing'],
+        answer: 'elected',
+        explanation: 'Перед существительным *official* нужно причастие/прилагательное: **elected** (избранный).'
+      },
+      {
+        topic: 'politics',
+        sentence: 'Each region in the federation has its own _______ who oversees local administration. (GOVERN)',
+        options: ['governor', 'government', 'govern', 'governing'],
+        answer: 'governor',
+        explanation: 'По смыслу требуется лицо (человек): **governor** (губернатор).'
+      },
+      {
+        topic: 'politics',
+        sentence: 'Equal _______ of women in parliament remains an important goal in many countries. (REPRESENT)',
+        options: ['representation', 'representative', 'represent', 'represented'],
+        answer: 'representation',
+        explanation: 'После прилагательного *Equal* нужно абстрактное существительное: **representation** (представительство).'
+      },
+      {
+        topic: 'politics',
+        sentence: 'After months of tense _______, both sides finally signed a free trade agreement. (NEGOTIATE)',
+        options: ['negotiations', 'negotiate', 'negotiator', 'negotiated'],
+        answer: 'negotiations',
+        explanation: 'После прилагательного *tense* нужно существительное процесса: **negotiations** (переговоры).'
+      },
+      {
+        topic: 'politics',
+        sentence: 'The struggle for national _______ lasted for decades before independence was achieved. (LIBERATE)',
+        options: ['liberation', 'liberate', 'liberator', 'liberated'],
+        answer: 'liberation',
+        explanation: 'После предлога *for* + прилагательного *national* нужно существительное: **liberation** (освобождение).'
+      }
+    ];
+
+    const COACH_PROMPTS = [
+      {
+        topic: 'finance',
+        section: 'IELTS Writing Task 2 / Speaking Part 3',
+        question: 'Some people believe governments should spend money on boosting the economy, while others think helping poor citizens directly is more important. What is your view?',
+        targets: ['boost the economy', 'allocate funds', 'eradicate poverty', 'make ends meet']
+      },
+      {
+        topic: 'finance',
+        section: 'IELTS Writing Task 2',
+        question: 'Many developing countries suffer from massive national debt. Should wealthy nations cancel these debts to support global growth?',
+        targets: ['heavy debt burden', 'debt relief', 'sustainable development', 'achieve economic growth']
+      },
+      {
+        topic: 'finance',
+        section: 'IELTS Speaking Part 3',
+        question: 'Why do many young people today find it difficult to save money, and how can they manage their personal finances better?',
+        targets: ['strapped for cash', 'make ends meet', 'savings account', 'outgoings']
+      },
+      {
+        topic: 'politics',
+        section: 'IELTS Speaking Part 3',
+        question: 'Why is it important for young citizens to participate in elections rather than ignoring politics?',
+        targets: ['cast a vote', 'elected representatives', 'hold an election', 'form a government']
+      },
+      {
+        topic: 'politics',
+        section: 'IELTS Writing Task 2',
+        question: 'In an increasingly interconnected world, how important is international cooperation in solving global problems?',
+        targets: ['promote international cooperation', 'express solidarity', 'respect human rights', 'pursue a goal']
+      }
+    ];
+
+    // =========================================================================
+    // 2. STATE & LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'ielts_vocab_studio_v1';
+
+    let state = {
+      topics: [...INITIAL_TOPICS],
+      vocab: [...INITIAL_VOCAB],
+      customDrills: [],
+      progress: {}, // { [id]: 'new' | 'learning' | 'mastered' }
+      xp: 0,
+      selectedTopic: 'all',
+      activeTab: 'vault',
+      fcIndex: 0,
+      drillMode: 'collocations',
+      drillIndex: 0,
+      drillStreak: 0,
+      coachPromptIndex: 0,
+      darkMode: false
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state.topics = parsed.topics?.length ? parsed.topics : [...INITIAL_TOPICS];
+          state.vocab = parsed.vocab?.length ? parsed.vocab : [...INITIAL_VOCAB];
+          state.customDrills = parsed.customDrills || [];
+          state.progress = parsed.progress || {};
+          state.xp = parsed.xp || 0;
+          state.darkMode = Boolean(parsed.darkMode);
+        }
+      } catch (e) {
+        console.warn('Could not load saved state:', e);
+      }
+      if (state.darkMode) {
+        document.documentElement.classList.add('dark');
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          topics: state.topics,
+          vocab: state.vocab,
+          customDrills: state.customDrills,
+          progress: state.progress,
+          xp: state.xp,
+          darkMode: state.darkMode
+        }));
+      } catch (e) {
+        console.warn('Could not save state:', e);
+      }
+    }
+
+    function getStatus(id) {
+      return state.progress[id] || 'new';
+    }
+
+    function setStatus(id, status, addXp = 0) {
+      const prev = getStatus(id);
+      state.progress[id] = status;
+      if (addXp > 0 && prev !== 'mastered') {
+        state.xp += addXp;
+      }
+      saveState();
+      updateHeaderStats();
+      renderTopicPills();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2500);
+    }
+
+    // Speech Synthesis helper
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Озвучка не поддерживается в этом браузере');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      // Clean slashes for smoother speech
+      const clean = text.replace(/\//g, ' or ');
+      const utterance = new SpeechSynthesisUtterance(clean);
+      utterance.lang = 'en-GB';
+      utterance.rate = 0.92;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // =========================================================================
+    // 3. UI RENDERING & NAVIGATION
+    // =========================================================================
+    function updateHeaderStats() {
+      document.getElementById('xp-display').textContent = `${state.xp} XP`;
+      const filtered = getFilteredVocabByTopic();
+      const masteredCount = filtered.filter(v => getStatus(v.id) === 'mastered').length;
+      const total = filtered.length;
+      const pct = total > 0 ? Math.round((masteredCount / total) * 100) : 0;
+
+      document.getElementById('mastered-count-display').textContent = `${masteredCount} / ${total} в активе`;
+      document.getElementById('topic-progress-bar').style.width = `${pct}%`;
+      document.getElementById('topic-progress-text').textContent = `${pct}%`;
+    }
+
+    function getFilteredVocabByTopic() {
+      if (state.selectedTopic === 'all') return state.vocab;
+      return state.vocab.filter(v => v.topic === state.selectedTopic);
+    }
+
+    function renderTopicPills() {
+      const container = document.getElementById('topic-pills-container');
+      const allTopics = [{ id: 'all', title: 'Все темы', icon: 'layers' }, ...state.topics];
+
+      container.innerHTML = allTopics.map(t => {
+        const isActive = state.selectedTopic === t.id;
+        const count = t.id === 'all'
+          ? state.vocab.length
+          : state.vocab.filter(v => v.topic === t.id).length;
+
+        return `
+          <button data-topic-id="${t.id}" class="topic-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${
+            isActive
+              ? 'bg-indigo-600 text-white shadow-sm'
+              : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-indigo-400'
+          }">
+            <span>${t.title}</span>
+            <span class="px-1.5 py-0.5 rounded-full text-[10px] ${
+              isActive ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400'
+            }">${count}</span>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.topic-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedTopic = btn.dataset.topicId;
+          state.fcIndex = 0;
+          state.drillIndex = 0;
+          updateCategoryDropdown();
+          renderTopicPills();
+          updateHeaderStats();
+          renderVault();
+          renderFlashcard();
+          renderDrill();
+        });
+      });
+    }
+
+    function updateCategoryDropdown() {
+      const select = document.getElementById('vault-category-filter');
+      const currentVal = select.value;
+      const items = getFilteredVocabByTopic();
+      const categories = [...new Set(items.map(i => i.category))];
+
+      select.innerHTML = `<option value="all">Все подкатегории (${categories.length})</option>` +
+        categories.map(c => `<option value="${c}">${c}</option>`).join('');
+
+      if (categories.includes(currentVal)) {
+        select.value = currentVal;
+      }
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabId;
+        btn.classList.toggle('bg-indigo-600', isActive);
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('shadow-sm', isActive);
+        btn.classList.toggle('text-slate-600', !isActive);
+        btn.classList.toggle('dark:text-slate-300', !isActive);
+        btn.classList.toggle('hover:bg-slate-100', !isActive);
+        btn.classList.toggle('dark:hover:bg-slate-800', !isActive);
+      });
+
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== `tab-${tabId}`);
+      });
+
+      if (tabId === 'vault') renderVault();
+      if (tabId === 'flashcards') renderFlashcard();
+      if (tabId === 'drills') renderDrill();
+      if (tabId === 'coach') renderCoachPrompt();
+      if (tabId === 'upload') renderCustomDecksManager();
+    }
+
+    // =========================================================================
+    // 4. TAB 1: VOCABULARY VAULT RENDERING
+    // =========================================================================
+    function renderVault() {
+      const grid = document.getElementById('vault-grid');
+      const searchQuery = document.getElementById('vault-search').value.trim().toLowerCase();
+      const statusFilter = document.getElementById('vault-status-filter').value;
+      const categoryFilter = document.getElementById('vault-category-filter').value;
+
+      let list = getFilteredVocabByTopic();
+
+      if (statusFilter !== 'all') {
+        list = list.filter(item => getStatus(item.id) === statusFilter);
+      }
+      if (categoryFilter !== 'all') {
+        list = list.filter(item => item.category === categoryFilter);
+      }
+      if (searchQuery) {
+        list = list.filter(item =>
+          item.term.toLowerCase().includes(searchQuery) ||
+          item.ru.toLowerCase().includes(searchQuery) ||
+          item.example.toLowerCase().includes(searchQuery) ||
+          (item.tip && item.tip.toLowerCase().includes(searchQuery))
+        );
+      }
+
+      if (list.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-12 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
+            <p class="text-slate-500 dark:text-slate-400 text-sm">По выбранным фильтрам карточки не найдены. Попробуй сбросить поиск или фильтр статуса.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = list.map(item => {
+        const status = getStatus(item.id);
+        const topicObj = state.topics.find(t => t.id === item.topic);
+        const isMastered = status === 'mastered';
+
+        const statusBadge = isMastered
+          ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">✓ В активе</span>`
+          : status === 'learning'
+          ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300">Учу</span>`
+          : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">Новое</span>`;
+
+        return `
+          <article class="bg-white dark:bg-slate-900 rounded-2xl p-5 border ${isMastered ? 'border-emerald-300/80 dark:border-emerald-800/70' : 'border-slate-200 dark:border-slate-800'} shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wide bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400">
+                    ${item.category}
+                  </span>
+                  ${statusBadge}
+                </div>
+                <button type="button" onclick="speakText('${item.term.replace(/'/g, "\\'")}')" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950 transition" title="Прослушать произношение">
+                  <i data-lucide="volume-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white leading-snug">
+                  ${item.term}
+                </h3>
+                <p class="text-sm font-medium text-indigo-600 dark:text-indigo-400 mt-0.5">
+                  ${item.ru}
+                </p>
+              </div>
+
+              <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                ${item.meaning}
+              </p>
+
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800">
+                <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 italic">
+                  "${item.example}"
+                </p>
+              </div>
+
+              ${item.tip ? `
+                <div class="flex items-start gap-1.5 text-[11px] text-amber-700 dark:text-amber-300 bg-amber-50/70 dark:bg-amber-950/40 px-2.5 py-2 rounded-lg">
+                  <i data-lucide="lightbulb" class="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-500"></i>
+                  <span>${item.tip}</span>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+              <span class="text-[11px] font-medium text-slate-400">
+                ${item.register || 'IELTS Academic'}
+              </span>
+              <button type="button" onclick="toggleMasteredCard('${item.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
+                isMastered
+                  ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-indigo-600 hover:text-white'
+              }">
+                ${isMastered ? '✓ Выучено' : 'В активный словарь'}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    window.toggleMasteredCard = function(id) {
+      const current = getStatus(id);
+      if (current === 'mastered') {
+        setStatus(id, 'learning', 0);
+        showToast('Возвращено в список изучения');
+      } else {
+        setStatus(id, 'mastered', 10);
+        showToast('+10 XP! Добавлено в активный словарь');
+      }
+      renderVault();
+    };
+
+    // =========================================================================
+    // 5. TAB 2: FLASHCARDS (SRS)
+    // =========================================================================
+    function getFlashcardDeck() {
+      let deck = getFilteredVocabByTopic();
+      const onlyUnmastered = document.getElementById('fc-only-unmastered').checked;
+      if (onlyUnmastered) {
+        const unmastered = deck.filter(v => getStatus(v.id) !== 'mastered');
+        if (unmastered.length > 0) deck = unmastered;
+      }
+      return deck;
+    }
+
+    function renderFlashcard() {
+      const deck = getFlashcardDeck();
+      const inner = document.getElementById('flashcard-inner');
+      inner.classList.remove('rotate-y-180');
+
+      if (deck.length === 0) return;
+      if (state.fcIndex >= deck.length) state.fcIndex = 0;
+
+      const card = deck[state.fcIndex];
+      const mode = document.getElementById('fc-mode').value;
+      const topicTitle = state.topics.find(t => t.id === card.topic)?.title || 'IELTS Topic';
+
+      document.getElementById('fc-counter').textContent = `${state.fcIndex + 1} / ${deck.length}`;
+      document.getElementById('fc-front-badge').textContent = `${topicTitle} • ${card.category}`;
+      document.getElementById('fc-back-register').textContent = card.register || 'IELTS Vocabulary';
+
+      if (mode === 'ru-to-en') {
+        document.getElementById('fc-front-hint').textContent = 'Вспомни английскую коллокацию для IELTS';
+        document.getElementById('fc-front-main').textContent = card.ru;
+        document.getElementById('fc-front-sub').textContent = card.tip ? `Подсказка: ${card.tip}` : card.meaning;
+      } else {
+        document.getElementById('fc-front-hint').textContent = 'Переведи и вспомни пример использования';
+        document.getElementById('fc-front-main').textContent = card.term;
+        document.getElementById('fc-front-sub').textContent = card.meaning;
+      }
+
+      document.getElementById('fc-back-term').textContent = card.term;
+      document.getElementById('fc-back-ru').textContent = card.ru;
+      document.getElementById('fc-back-meaning').textContent = card.meaning;
+      document.getElementById('fc-back-example').textContent = `"${card.example}"`;
+
+      document.getElementById('fc-audio-front').onclick = (e) => {
+        e.stopPropagation();
+        speakText(card.term);
+      };
+      document.getElementById('fc-audio-back').onclick = (e) => {
+        e.stopPropagation();
+        speakText(card.term);
+      };
+    }
+
+    // =========================================================================
+    // 6. TAB 3: IELTS DRILLS ENGINE
+    // =========================================================================
+    function getDrillsForCurrentMode() {
+      let pool = [];
+      if (state.drillMode === 'collocations') {
+        pool = [...COLLOCATION_DRILLS, ...state.customDrills];
+      } else if (state.drillMode === 'paraphrases') {
+        pool = [...PARAPHRASE_DRILLS];
+      } else {
+        pool = [...WORDFORMATION_DRILLS];
+      }
+
+      if (state.selectedTopic !== 'all') {
+        const filtered = pool.filter(d => d.topic === state.selectedTopic);
+        if (filtered.length > 0) pool = filtered;
+      }
+      return pool;
+    }
+
+    function renderDrill() {
+      const pool = getDrillsForCurrentMode();
+      if (pool.length === 0) return;
+      if (state.drillIndex >= pool.length) state.drillIndex = 0;
+
+      const item = pool[state.drillIndex];
+      const content = document.getElementById('drill-content');
+      const feedback = document.getElementById('drill-feedback');
+      feedback.classList.add('hidden');
+
+      document.querySelectorAll('.drill-mode-btn').forEach(btn => {
+        const active = btn.dataset.drill === state.drillMode;
+        btn.classList.toggle('bg-indigo-600', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('border-indigo-600', active);
+        btn.classList.toggle('bg-white', !active);
+        btn.classList.toggle('dark:bg-slate-900', !active);
+        btn.classList.toggle('border-slate-200', !active);
+        btn.classList.toggle('dark:border-slate-800', !active);
+      });
+
+      const badgeLabels = {
+        collocations: 'Collocation Fixer • Выбери точное слово',
+        paraphrases: 'Reading & Listening • Найди синоним',
+        wordformation: 'Word Formation • Словообразование'
+      };
+      document.getElementById('drill-badge').textContent = badgeLabels[state.drillMode];
+      document.getElementById('drill-streak').textContent = `${state.drillStreak} 🔥`;
+
+      const mainText = item.question || item.prompt || item.sentence;
+      const subHint = item.badExample ? `<p class="text-xs text-amber-600 dark:text-amber-400 font-medium">${item.badExample}</p>` : '';
+
+      content.innerHTML = `
+        <div class="space-y-2">
+          ${subHint}
+          <h3 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-relaxed">
+            ${mainText}
+          </h3>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="drill-options-grid">
+          ${item.options.map(opt => `
+            <button type="button" data-option="${opt}" class="drill-opt-btn p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/70 hover:border-indigo-500 dark:hover:border-indigo-400 text-left font-semibold text-sm sm:text-base transition">
+              ${opt}
+            </button>
+          `).join('')}
+        </div>
+      `;
+
+      content.querySelectorAll('.drill-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => handleDrillAnswer(btn, item));
+      });
+    }
+
+    function handleDrillAnswer(clickedBtn, item) {
+      const selected = clickedBtn.dataset.option;
+      const isCorrect = selected === item.answer;
+      const feedback = document.getElementById('drill-feedback');
+
+      document.querySelectorAll('.drill-opt-btn').forEach(btn => {
+        btn.disabled = true;
+        if (btn.dataset.option === item.answer) {
+          btn.classList.add('bg-emerald-100', 'dark:bg-emerald-950', 'border-emerald-500', 'text-emerald-800', 'dark:text-emerald-200');
+        } else if (btn === clickedBtn && !isCorrect) {
+          btn.classList.add('bg-rose-100', 'dark:bg-rose-950', 'border-rose-500', 'text-rose-800', 'dark:text-rose-200');
+        }
+      });
+
+      if (isCorrect) {
+        state.drillStreak += 1;
+        state.xp += 10;
+        saveState();
+        updateHeaderStats();
+        document.getElementById('drill-streak').textContent = `${state.drillStreak} 🔥`;
+
+        feedback.className = 'rounded-2xl p-4 text-sm border bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200';
+        feedback.innerHTML = `<p class="font-bold mb-1">✓ Отлично! +10 XP</p><p>${item.explanation}</p>`;
+      } else {
+        state.drillStreak = 0;
+        document.getElementById('drill-streak').textContent = `0 🔥`;
+        feedback.className = 'rounded-2xl p-4 text-sm border bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-200';
+        feedback.innerHTML = `<p class="font-bold mb-1">✗ Не совсем так (Правильно: ${item.answer})</p><p>${item.explanation}</p>`;
+      }
+      feedback.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 7. TAB 4: AI SPEAKING & WRITING COACH (GEMINI API)
+    // =========================================================================
+    function getCoachPromptsForTopic() {
+      if (state.selectedTopic === 'all') return COACH_PROMPTS;
+      const filtered = COACH_PROMPTS.filter(p => p.topic === state.selectedTopic);
+      if (filtered.length > 0) return filtered;
+
+      // Dynamically generate a prompt from newly uploaded topic cards
+      const topicVocab = state.vocab.filter(v => v.topic === state.selectedTopic);
+      const topicTitle = state.topics.find(t => t.id === state.selectedTopic)?.title || 'Current Topic';
+      const sampleTargets = topicVocab.slice(0, 4).map(v => v.term);
+      return [{
+        topic: state.selectedTopic,
+        section: `IELTS Speaking & Writing • ${topicTitle}`,
+        question: `What are the most important challenges and solutions related to ${topicTitle} in modern society?`,
+        targets: sampleTargets.length ? sampleTargets : ['sustainable development', 'allocate funds']
+      }];
+    }
+
+    function renderCoachPrompt() {
+      const prompts = getCoachPromptsForTopic();
+      if (state.coachPromptIndex >= prompts.length) state.coachPromptIndex = 0;
+      const current = prompts[state.coachPromptIndex];
+
+      document.getElementById('coach-section-tag').textContent = current.section;
+      document.getElementById('coach-question').textContent = current.question;
+
+      const chipsContainer = document.getElementById('coach-target-chips');
+      chipsContainer.innerHTML = current.targets.map(t => `
+        <button type="button" class="target-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-600 hover:text-white transition" data-phrase="${t}">
+          + ${t}
+        </button>
+      `).join('');
+
+      chipsContainer.querySelectorAll('.target-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const input = document.getElementById('coach-input');
+          const phrase = chip.dataset.phrase;
+          const spacer = input.value && !input.value.endsWith(' ') ? ' ' : '';
+          input.value += spacer + phrase + ' ';
+          input.focus();
+          updateCoachTargetCounter();
+        });
+      });
+
+      updateCoachTargetCounter();
+    }
+
+    function updateCoachTargetCounter() {
+      const prompts = getCoachPromptsForTopic();
+      const current = prompts[state.coachPromptIndex % prompts.length];
+      const text = document.getElementById('coach-input').value.toLowerCase();
+      let used = 0;
+
+      document.querySelectorAll('.target-chip').forEach(chip => {
+        const phrase = chip.dataset.phrase.toLowerCase();
+        // Check root match (first 6 chars of main words)
+        const keyWord = phrase.split(' ')[0];
+        const matched = text.includes(phrase) || (keyWord.length > 4 && text.includes(keyWord));
+        if (matched) used++;
+        chip.classList.toggle('bg-emerald-600', matched);
+        chip.classList.toggle('text-white', matched);
+        chip.classList.toggle('border-emerald-600', matched);
+      });
+
+      document.getElementById('coach-used-counter').textContent =
+        `Использовано целевых связок: ${used} / ${current.targets.length}`;
+    }
+
+    async function callGeminiWithBackoff(payload) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const delays = [1000, 2000, 4000];
+
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          return await response.json();
+        } catch (err) {
+          if (attempt === delays.length) throw err;
+          await new Promise(res => setTimeout(res, delays[attempt]));
+        }
+      }
+    }
+
+    async function evaluateCoachAnswer() {
+      const answer = document.getElementById('coach-input').value.trim();
+      if (answer.length < 15) {
+        showToast('Напиши хотя бы 1–2 полных предложения на английском');
+        return;
+      }
+
+      const prompts = getCoachPromptsForTopic();
+      const current = prompts[state.coachPromptIndex % prompts.length];
+      const btn = document.getElementById('coach-submit-btn');
+      const resultBox = document.getElementById('coach-result');
+
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Экзаменатор проверяет...</span>`;
+      lucide.createIcons();
+
+      try {
+        const promptText = `
+Evaluate this student's IELTS Speaking/Writing practice response.
+Question: "${current.question}"
+Target collocations to include: ${current.targets.join(', ')}
+Student's response: "${answer}"
+
+Return a clear, encouraging evaluation in Russian (with English examples) using clean HTML formatting (no markdown backticks):
+1. **Оценка Lexical Resource & Collocations** (оцени примерный уровень Band и похвали за правильно встроенные связки).
+2. **Разбор ошибок / Что улучшить** (если есть ошибки в предлогах, артиклях или сочетаемости слов, мягко исправь).
+3. **Образец на Band 8.0+** (перепиши ответ студента так, чтобы он звучал максимально естественно и академично с использованием целевых коллокаций).
+        `.trim();
+
+        const data = await callGeminiWithBackoff({
+          contents: [{ parts: [{ text: promptText }] }],
+          systemInstruction: {
+            parts: [{ text: "You are an expert, supportive IELTS examiner helping a Russian-speaking student move passive vocabulary into active use." }]
+          }
+        });
+
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'Не удалось получить ответ.';
+        state.xp += 25;
+        saveState();
+        updateHeaderStats();
+
+        resultBox.innerHTML = `
+          <div class="flex items-center justify-between border-b border-indigo-200 dark:border-indigo-800 pb-2">
+            <span class="font-bold text-indigo-800 dark:text-indigo-300 text-sm">Фидбек ИИ-экзаменатора (+25 XP)</span>
+          </div>
+          <div class="text-sm text-slate-800 dark:text-slate-200 space-y-2 leading-relaxed whitespace-pre-line">
+            ${text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}
+          </div>
+        `;
+        resultBox.classList.remove('hidden');
+      } catch (err) {
+        resultBox.innerHTML = `
+          <p class="text-sm text-rose-600 dark:text-rose-400 font-semibold">
+            Не удалось подключиться к ИИ-проверке. Проверь интернет-соединение и попробуй ещё раз.
+          </p>
+        `;
+        resultBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4"></i><span>Проверить ответ с ИИ-экзаменатором</span>`;
+        lucide.createIcons();
+      }
+    }
+
+    // =========================================================================
+    // 8. TAB 5: UPLOAD PDF/TXT NOTES & AI DECK GENERATOR
+    // =========================================================================
+    async function handleFileUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      document.getElementById('upload-file-name').textContent = `Выбран файл: ${file.name}`;
+      const titleInput = document.getElementById('upload-topic-title');
+      if (!titleInput.value) {
+        titleInput.value = file.name.replace(/\.(pdf|txt)$/i, '').replace(/[_-]+/g, ' ');
+      }
+
+      const textArea = document.getElementById('upload-notes-text');
+      textArea.value = 'Извлекаю текст из файла...';
+
+      try {
+        if (file.name.toLowerCase().endsWith('.pdf')) {
+          const arrayBuffer = await file.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+          let fullText = '';
+          for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const content = await page.getTextContent();
+            const strings = content.items.map(item => item.str);
+            fullText += `\n--- Page ${i} ---\n` + strings.join(' ');
+          }
+          textArea.value = fullText.trim();
+        } else {
+          const text = await file.text();
+          textArea.value = text.trim();
+        }
+        showToast('Текст из конспекта успешно извлечён!');
+      } catch (err) {
+        textArea.value = '';
+        showToast('Ошибка при чтении файла. Попробуй вставить текст вручную.');
+      }
+    }
+
+    async function generateDeckFromNotes() {
+      const rawText = document.getElementById('upload-notes-text').value.trim();
+      const topicTitle = document.getElementById('upload-topic-title').value.trim() || 'New IELTS Topic';
+      const statusEl = document.getElementById('upload-status');
+      const btn = document.getElementById('generate-deck-btn');
+
+      if (rawText.length < 30) {
+        showToast('Сначала загрузи файл или вставь текст конспекта!');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Генерирую карточки и тесты...</span>`;
+      lucide.createIcons();
+
+      statusEl.className = 'p-4 rounded-2xl text-sm font-medium bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300';
+      statusEl.textContent = 'ИИ анализирует конспект, выделяет коллокации, переводы, примеры и строит интерактивные задания...';
+      statusEl.classList.remove('hidden');
+
+      try {
+        const prompt = `
+Extract all key IELTS vocabulary, collocations, idioms, and paraphrases from the following lecture notes and convert them into a structured study deck and quiz questions.
+Topic title: "${topicTitle}"
+Notes content:
+"""
+${rawText.slice(0, 12000)}
+"""
+        `.trim();
+
+        const payload = {
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "OBJECT",
+              properties: {
+                cards: {
+                  type: "ARRAY",
+                  items: {
+                    type: "OBJECT",
+                    properties: {
+                      category: { type: "STRING" },
+                      term: { type: "STRING" },
+                      ru: { type: "STRING" },
+                      meaning: { type: "STRING" },
+                      example: { type: "STRING" },
+                      register: { type: "STRING" },
+                      tip: { type: "STRING" }
+                    },
+                    required: ["category", "term", "ru", "meaning", "example", "register", "tip"]
+                  }
+                },
+                drills: {
+                  type: "ARRAY",
+                  items: {
+                    type: "OBJECT",
+                    properties: {
+                      question: { type: "STRING" },
+                      badExample: { type: "STRING" },
+                      options: { type: "ARRAY", items: { type: "STRING" } },
+                      answer: { type: "STRING" },
+                      explanation: { type: "STRING" }
+                    },
+                    required: ["question", "options", "answer", "explanation"]
+                  }
+                }
+              },
+              required: ["cards", "drills"]
+            }
+          }
+        };
+
+        const result = await callGeminiWithBackoff(payload);
+        const jsonStr = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        const parsed = JSON.parse(jsonStr);
+
+        if (!parsed.cards || parsed.cards.length === 0) {
+          throw new Error('Empty deck returned');
+        }
+
+        const topicId = 'custom-' + Date.now();
+        state.topics.push({
+          id: topicId,
+          title: topicTitle,
+          icon: 'folder-plus',
+          isBuiltIn: false
+        });
+
+        parsed.cards.forEach((c, idx) => {
+          state.vocab.push({
+            id: `${topicId}-v-${idx}`,
+            topic: topicId,
+            category: c.category || 'General',
+            term: c.term,
+            ru: c.ru,
+            meaning: c.meaning,
+            example: c.example,
+            register: c.register || 'IELTS Academic',
+            tip: c.tip || ''
+          });
+        });
+
+        (parsed.drills || []).forEach(d => {
+          state.customDrills.push({
+            topic: topicId,
+            question: d.question,
+            badExample: d.badExample || 'Проверь сочетаемость слов',
+            options: d.options,
+            answer: d.answer,
+            explanation: d.explanation
+          });
+        });
+
+        state.selectedTopic = topicId;
+        state.xp += 30;
+        saveState();
+
+        renderTopicPills();
+        updateCategoryDropdown();
+        updateHeaderStats();
+        renderCustomDecksManager();
+
+        statusEl.className = 'p-4 rounded-2xl text-sm font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300';
+        statusEl.textContent = `Готово! Добавлено ${parsed.cards.length} карточек и ${parsed.drills?.length || 0} заданий по теме «${topicTitle}» (+30 XP). Переключаюсь в базу слов!`;
+
+        setTimeout(() => switchTab('vault'), 1400);
+      } catch (err) {
+        statusEl.className = 'p-4 rounded-2xl text-sm font-semibold bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300';
+        statusEl.textContent = 'Не удалось сгенерировать карточки из текста. Убедись, что текст конспекта содержит слова/термины, и попробуй снова.';
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="wand-2" class="w-4 h-4"></i><span>Превратить конспект в карточки и тесты</span>`;
+        lucide.createIcons();
+      }
+    }
+
+    function renderCustomDecksManager() {
+      const wrapper = document.getElementById('custom-decks-manager');
+      const listEl = document.getElementById('custom-decks-list');
+      const customTopics = state.topics.filter(t => !t.isBuiltIn);
+
+      if (customTopics.length === 0) {
+        wrapper.classList.add('hidden');
+        return;
+      }
+
+      wrapper.classList.remove('hidden');
+      listEl.innerHTML = customTopics.map(t => {
+        const count = state.vocab.filter(v => v.topic === t.id).length;
+        return `
+          <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <div>
+              <span class="font-semibold text-sm">${t.title}</span>
+              <span class="text-xs text-slate-500 ml-2">(${count} слов)</span>
+            </div>
+            <button type="button" onclick="deleteCustomTopic('${t.id}')" class="px-3 py-1 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-100 dark:hover:bg-rose-950 transition">
+              Удалить
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.deleteCustomTopic = function(topicId) {
+      state.topics = state.topics.filter(t => t.id !== topicId);
+      state.vocab = state.vocab.filter(v => v.topic !== topicId);
+      state.customDrills = state.customDrills.filter(d => d.topic !== topicId);
+      if (state.selectedTopic === topicId) state.selectedTopic = 'all';
+      saveState();
+      renderTopicPills();
+      updateCategoryDropdown();
+      updateHeaderStats();
+      renderCustomDecksManager();
+      showToast('Тема удалена');
+    };
+
+    // =========================================================================
+    // 9. EVENT LISTENERS & BOOTSTRAP
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderTopicPills();
+      updateCategoryDropdown();
+      updateHeaderStats();
+      switchTab('vault');
+
+      // Theme toggle
+      document.getElementById('theme-toggle').addEventListener('click', () => {
+        state.darkMode = !state.darkMode;
+        document.documentElement.classList.toggle('dark', state.darkMode);
+        saveState();
+      });
+
+      // Navigation tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Vault filters
+      document.getElementById('vault-search').addEventListener('input', renderVault);
+      document.getElementById('vault-status-filter').addEventListener('change', renderVault);
+      document.getElementById('vault-category-filter').addEventListener('change', renderVault);
+
+      // Flashcards interactions
+      document.getElementById('flashcard-inner').addEventListener('click', () => {
+        document.getElementById('flashcard-inner').classList.toggle('rotate-y-180');
+      });
+      document.getElementById('fc-mode').addEventListener('change', renderFlashcard);
+      document.getElementById('fc-only-unmastered').addEventListener('change', () => {
+        state.fcIndex = 0;
+        renderFlashcard();
+      });
+
+      document.getElementById('fc-rate-again').addEventListener('click', () => {
+        const deck = getFlashcardDeck();
+        if (deck[state.fcIndex]) setStatus(deck[state.fcIndex].id, 'learning', 0);
+        state.fcIndex = (state.fcIndex + 1) % deck.length;
+        renderFlashcard();
+      });
+
+      document.getElementById('fc-rate-good').addEventListener('click', () => {
+        const deck = getFlashcardDeck();
+        if (deck[state.fcIndex]) setStatus(deck[state.fcIndex].id, 'learning', 0);
+        state.fcIndex = (state.fcIndex + 1) % deck.length;
+        renderFlashcard();
+      });
+
+      document.getElementById('fc-rate-mastered').addEventListener('click', () => {
+        const deck = getFlashcardDeck();
+        if (deck[state.fcIndex]) {
+          setStatus(deck[state.fcIndex].id, 'mastered', 15);
+          showToast('+15 XP! Карточка переведена в актив');
+        }
+        const nextDeck = getFlashcardDeck();
+        if (nextDeck.length > 0) {
+          state.fcIndex = state.fcIndex % nextDeck.length;
+        }
+        renderFlashcard();
+      });
+
+      // Drills interactions
+      document.querySelectorAll('.drill-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.drillMode = btn.dataset.drill;
+          state.drillIndex = 0;
+          renderDrill();
+        });
+      });
+
+      document.getElementById('drill-next-btn').addEventListener('click', () => {
+        const pool = getDrillsForCurrentMode();
+        state.drillIndex = (state.drillIndex + 1) % pool.length;
+        renderDrill();
+      });
+
+      // AI Coach interactions
+      document.getElementById('coach-new-prompt').addEventListener('click', () => {
+        const prompts = getCoachPromptsForTopic();
+        state.coachPromptIndex = (state.coachPromptIndex + 1) % prompts.length;
+        document.getElementById('coach-input').value = '';
+        document.getElementById('coach-result').classList.add('hidden');
+        renderCoachPrompt();
+      });
+      document.getElementById('coach-input').addEventListener('input', updateCoachTargetCounter);
+      document.getElementById('coach-submit-btn').addEventListener('click', evaluateCoachAnswer);
+
+      // Upload & Generate Deck interactions
+      document.getElementById('notes-file-input').addEventListener('change', handleFileUpload);
+      document.getElementById('generate-deck-btn').addEventListener('click', generateDeckFromNotes);
+
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
